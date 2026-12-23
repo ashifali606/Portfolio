@@ -707,7 +707,7 @@ const SpiderIntro = ({ isAudioDisabled = false, onScrollDown }) => {
                 transition={{ delay: 0.9, duration: 0.7 }}
                 className="mt-5 text-lg sm:text-3xl text-cyan-300 tracking-[0.3em]"
               >
-                Python Developer
+                Full Stack Developer.
               </motion.p>
             </div>
 
