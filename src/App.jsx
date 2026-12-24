@@ -1,16 +1,14 @@
 import React, { useState } from "react";
-import IntroSequence from "./components/IntroSequence";
+import Home from "./components/Home";
 
 function App() {
   const [isAudioDisabled, setIsAudioDisabled] = useState(false);
 
   return (
-    <div className="bg-black min-h-screen text-white overflow-x-hidden">
-      <IntroSequence
-        isAudioDisabled={isAudioDisabled}
-        setIsAudioDisabled={setIsAudioDisabled}
-      />
-    </div>
+    <Home
+      isAudioDisabled={isAudioDisabled}
+      setIsAudioDisabled={setIsAudioDisabled}
+    />
   );
 }
 

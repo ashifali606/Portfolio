@@ -127,7 +127,7 @@ const WhoAmIRing = () => {
   const lastDragXRef = useRef(0);
   const hoverTargetRef = useRef({ x: 0, y: 0, rx: 0, rz: 0 });
   const hoverCurrentRef = useRef({ x: 0, y: 0, rx: 0, rz: 0 });
-  const velocityRef = useRef(22); // deg/sec smooth auto-spin
+  const velocityRef = useRef(22);
   const rafRef = useRef(null);
   const lastTimeRef = useRef(0);
 
@@ -135,8 +135,8 @@ const WhoAmIRing = () => {
     const onWindowPointerMove = (e) => {
       const vw = window.innerWidth || 1;
       const vh = window.innerHeight || 1;
-      const nx = (e.clientX / vw - 0.5) * 2; // -1 to 1
-      const ny = (e.clientY / vh - 0.5) * 2; // -1 to 1
+      const nx = (e.clientX / vw - 0.5) * 2;
+      const ny = (e.clientY / vh - 0.5) * 2;
 
       hoverTargetRef.current = {
         x: nx * 28,
@@ -157,7 +157,6 @@ const WhoAmIRing = () => {
       const dt = Math.min((now - lastTimeRef.current) / 1000, 0.05);
       lastTimeRef.current = now;
 
-      // Smooth exponential damping (no jitter or high-frequency shake)
       const ease = 1 - Math.exp(-dt * 5.5);
       const cur = hoverCurrentRef.current;
       const tgt = hoverTargetRef.current;
@@ -380,7 +379,12 @@ const ScrollArrow = ({ onClick }) => (
  *  7. COMPONENT
  * ==================================================================== */
 
-const SpiderIntro = ({ isAudioDisabled = false, onScrollDown }) => {
+const SpiderIntro = ({
+  isAudioDisabled = false,
+  setIsAudioDisabled,
+  onScrollDown,
+  onPhaseChange,
+}) => {
   const [phase, setPhase] = useState("gate");
   const [isMuted, setIsMuted] = useState(isAudioDisabled);
   const [clockText, setClockText] = useState("0.0");
@@ -409,6 +413,18 @@ const SpiderIntro = ({ isAudioDisabled = false, onScrollDown }) => {
   });
   const sectionOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const sectionY = useTransform(scrollYProgress, [0, 1], [0, -100]);
+
+  useEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
+
+  useEffect(() => {
+    setIsMuted(isAudioDisabled);
+    if (audioRef.current) {
+      audioRef.current.muted = isAudioDisabled;
+      if (isAudioDisabled) audioRef.current.pause();
+    }
+  }, [isAudioDisabled]);
 
   const tick = useCallback(() => {
     const audio = audioRef.current;
@@ -452,9 +468,10 @@ const SpiderIntro = ({ isAudioDisabled = false, onScrollDown }) => {
     }
     audioOkRef.current = false;
     setIsMuted(true);
+    setIsAudioDisabled?.(true);
     phaseRef.current = "name";
     setPhase("name");
-  }, []);
+  }, [setIsAudioDisabled]);
 
   const handleEnter = () => {
     const audio = audioRef.current;
@@ -507,6 +524,7 @@ const SpiderIntro = ({ isAudioDisabled = false, onScrollDown }) => {
       }
     }
     setIsMuted(next);
+    setIsAudioDisabled?.(next);
   };
 
   const mark = useCallback(() => {
